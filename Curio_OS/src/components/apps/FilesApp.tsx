@@ -401,9 +401,8 @@ const LightboxModal: React.FC<{
           src={item.image}
           alt={item.caption ?? (folderId === 'photography' ? 'Photo' : 'Drawing')}
           style={{ transform: `rotate(${rotation}deg)` }}
-          className={`rounded-2xl shadow-2xl object-contain transition-transform duration-200 select-none ${
-            isSideways ? 'max-h-[68%] max-w-[68%]' : 'max-h-full max-w-full'
-          }`}
+          className={`rounded-2xl shadow-2xl object-contain transition-transform duration-200 select-none ${isSideways ? 'max-h-[68%] max-w-[68%]' : 'max-h-full max-w-full'
+            }`}
           onError={(e) => {
             (e.target as HTMLImageElement).style.cssText = `background:${PLACEHOLDER_GRADIENTS[2]};min-height:200px;width:100%;border-radius:16px`;
             (e.target as HTMLImageElement).alt = '';
@@ -538,12 +537,8 @@ const ResumeFolderView: React.FC = () => {
               <h2 className="text-xs sm:text-sm font-bold text-white tracking-wide">
                 Subha_Resume_September_2026.pdf
               </h2>
-              <span className="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-mono font-semibold">
-                PDF • 308 KB
-              </span>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-sans font-medium">
-                Verified Official
-              </span>
+
+
             </div>
             <p className="text-[11px] text-slate-400 mt-0.5">
               Subhajit Patra (Subbu) • Full-Stack Engineer &amp; Creative Technologist
@@ -737,9 +732,8 @@ export const FilesApp: React.FC<{ windowId: string }> = () => {
 
       {/* ── Left Sidebar (Desktop fixed + Mobile full-screen folder hub) ──────── */}
       <div
-        className={`${
-          mobileShowFolders ? 'flex w-full absolute inset-0 z-30' : 'hidden md:flex'
-        } md:relative md:w-60 lg:w-64 shrink-0 border-r border-slate-800/80 bg-slate-900/95 md:bg-slate-900/60 p-3.5 sm:p-4 flex-col gap-2 backdrop-blur-xl overflow-y-auto`}
+        className={`${mobileShowFolders ? 'flex w-full absolute inset-0 z-30' : 'hidden md:flex'
+          } md:relative md:w-60 lg:w-64 shrink-0 border-r border-slate-800/80 bg-slate-900/95 md:bg-slate-900/60 p-3.5 sm:p-4 flex-col gap-2 backdrop-blur-xl overflow-y-auto`}
       >
         <div className="flex items-center justify-between px-2.5 py-1 text-slate-400 text-xs font-medium mb-1 font-sans">
           <div className="flex items-center gap-2">
@@ -772,11 +766,10 @@ export const FilesApp: React.FC<{ windowId: string }> = () => {
                   setPreviewFile(null);
                   setDetailItem(null);
                 }}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all group font-sans ${
-                  isActive
-                    ? 'bg-purple-500/20 text-purple-200 border border-purple-500/35 shadow-sm font-semibold'
-                    : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
-                }`}
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all group font-sans ${isActive
+                  ? 'bg-purple-500/20 text-purple-200 border border-purple-500/35 shadow-sm font-semibold'
+                  : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
+                  }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <FolderIcon
@@ -903,11 +896,10 @@ export const FilesApp: React.FC<{ windowId: string }> = () => {
                   setPreviewFile(null);
                   setDetailItem(null);
                 }}
-                className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
-                  isActive
-                    ? 'bg-gradient-to-r from-purple-600/30 to-pink-600/30 text-purple-200 border border-purple-500/50 shadow-sm font-semibold'
-                    : 'bg-slate-900/80 text-slate-400 hover:text-slate-200 border border-slate-800/80'
-                }`}
+                className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${isActive
+                  ? 'bg-gradient-to-r from-purple-600/30 to-pink-600/30 text-purple-200 border border-purple-500/50 shadow-sm font-semibold'
+                  : 'bg-slate-900/80 text-slate-400 hover:text-slate-200 border border-slate-800/80'
+                  }`}
               >
                 <FolderIcon iconName={folder.iconName} className="w-3.5 h-3.5" isUnlocked={folder.id === 'secret' && unlocked} />
                 <span>{folder.name}</span>
@@ -954,13 +946,12 @@ export const FilesApp: React.FC<{ windowId: string }> = () => {
                 {searchQuery && <p className="text-slate-500 text-xs mt-1">Try a different search term.</p>}
               </div>
             ) : (
-              <div className={`grid ${
-                currentFolder === 'photography' || currentFolder === 'drawings'
-                  ? 'gap-3.5 sm:gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'
-                  : currentFolder === 'projects'
-                    ? 'gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-                    : 'gap-3 sm:gap-3.5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
-              }`}>
+              <div className={`grid ${currentFolder === 'photography' || currentFolder === 'drawings'
+                ? 'gap-3.5 sm:gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'
+                : currentFolder === 'projects'
+                  ? 'gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                  : 'gap-3 sm:gap-3.5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
+                }`}>
                 {filteredPortfolioItems.map((item, idx) => (
                   <PortfolioCard
                     key={item.id}
