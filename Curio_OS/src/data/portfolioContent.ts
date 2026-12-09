@@ -47,6 +47,27 @@ export interface PortfolioContent {
 export const portfolioContent: PortfolioContent = {
   projects: [
     {
+      id: 'agentaudit',
+      title: 'AgentAudit',
+      banner: '/assets/projects/agentaudit.png',
+      thumbnail: '/assets/projects/thumbs/agentaudit.jpg',
+      description:
+        'Observability, governance, and runtime audit platform designed for autonomous AI agents and multi-agent systems.',
+      githubUrl: 'https://github.com/Subha1818/AgentAudit',
+      techStack: ['Next.js 15', 'TypeScript', 'Tailwind CSS', 'shadcn/ui', 'Drizzle ORM', 'Neon Postgres'],
+    },
+    {
+      id: 'hireease',
+      title: 'HireEase',
+      banner: '/assets/projects/hireease.png',
+      thumbnail: '/assets/projects/thumbs/hireease.jpg',
+      description:
+        'Driver and Maid Hiring System built with Next.js (App Router), TypeScript, Tailwind CSS, Prisma ORM, Neon PostgreSQL, and Auth.js (v5).',
+      githubUrl: 'https://github.com/Subha1818/HireEase',
+      liveUrl: 'https://hireeaseapp.vercel.app/',
+      techStack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Prisma ORM', 'Neon Postgres', 'Auth.js v5'],
+    },
+    {
       id: 'mylinks',
       title: 'MyLinks',
       banner: '/assets/projects/mylinks.jpg',

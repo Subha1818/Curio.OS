@@ -104,31 +104,41 @@ export const subbuData: SubbuData = {
   projects: [
     {
       id: '01',
+      name: 'AGENTAUDIT',
+      description: 'Observability, governance & runtime audit platform for AI agents',
+    },
+    {
+      id: '02',
+      name: 'HIREEASE',
+      description: 'Driver and Maid Hiring System built with Next.js & Prisma',
+    },
+    {
+      id: '03',
       name: 'MYLINKS',
       description: 'Bold, playful link-in-bio SaaS built with Next.js & Neon',
     },
     {
-      id: '02',
+      id: '04',
       name: 'KISAANSETU',
       description: 'Smart procurement queue management system for farmers',
     },
     {
-      id: '03',
+      id: '05',
       name: 'LOGIFLOW',
       description: 'Route optimization & logistics visualization',
     },
     {
-      id: '04',
+      id: '06',
       name: 'STUDENT SPHERE',
       description: 'Student resource platform',
     },
     {
-      id: '05',
+      id: '07',
       name: 'AYURTRACK',
       description: 'Panchakarma patient management system',
     },
     {
-      id: '06',
+      id: '08',
       name: 'DREAM.OS',
       description: 'You are currently inside it.',
     },
