@@ -2,33 +2,36 @@ export const ABOUT_AUTOSHOW = 'first-visit'; // 'first-visit' | 'every-session'
 
 export const aboutContent = {
   photo: '/assets/secret/secret-2.jpeg',
-  headline: { lead: "hey, I'm ", emphasis: 'Subbu', end: '!' },
+  headline: { lead: "hey, I'm ", emphasis: 'Subbu', end: ' !' },
   // mobile: one entry per page (3 pages)
   pages: [
     {
       paragraphs: [
-        "I'm Subhajit Patra, a full-stack developer from Kolkata.",
-        'I turn ideas into interfaces, and I like building things that feel a little weird and a lot alive.',
+        "I'm a developer from Kolkata who spends a lot of time building things for the web. I enjoy the frontend, care about the little details, and love seeing an idea slowly turn into something real.",
       ],
     },
     {
+      title: 'A little about me',
       paragraphs: [
-        "Right now I'm studying CSE at Techno Main Salt Lake, chasing hackathons, and probably changing the navbar again.",
-        'Off the keyboard: movies, photography, video editing, and graphics.',
+        'Currently studying CSE at Techno Main Salt Lake.',
+        "You'll probably find me working on a side project, participating in a hackathon, or trying out something I haven't built before.",
+        "When I'm not coding, I'm usually taking photos, editing videos, or playing around with graphics.",
       ],
     },
     {
+      title: "Let's explore",
       paragraphs: [
-        'Projects, my resume, and a few secrets are all in Files.',
-        'Say hi in LetterBox on your way out.',
+        "Well, that's enough about me.",
+        'My projects, resume, and other bits are waiting in Files.',
+        "And if you feel like saying hello, there's a little something called LetterBox. :)",
       ],
     },
   ],
-  // desktop: a single short card (max ~3 short paragraphs)
+  // desktop: a single short card
   desktopParagraphs: [
-    "I'm Subhajit Patra, a full-stack developer from Kolkata.",
-    'I turn ideas into interfaces, and I like building things that feel a little weird and a lot alive.',
-    'Projects, my resume, and a few secrets are in Files. Poke around.',
+    "I'm a developer from Kolkata who spends a lot of time building things for the web. I enjoy the frontend, care about the little details, and love seeing an idea slowly turn into something real.",
+    "Currently studying CSE at Techno Main Salt Lake — you'll probably find me working on a side project, participating in a hackathon, or trying out something I haven't built before.",
+    "My projects, resume, and other bits are waiting in Files. And if you feel like saying hello, there's a little something called LetterBox. :)",
   ],
   primaryCta: { label: 'See my projects', target: { app: 'files', path: 'Projects' } },
 };

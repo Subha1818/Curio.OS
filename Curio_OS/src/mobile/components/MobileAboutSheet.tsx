@@ -133,9 +133,15 @@ export const MobileAboutSheet: React.FC<MobileAboutSheetProps> = ({
             tabIndex={-1}
             className="font-display text-3xl font-semibold text-slate-400 leading-tight focus:outline-none"
           >
-            {aboutContent.headline.lead}
-            <span className="text-white font-bold">{aboutContent.headline.emphasis}</span>
-            {aboutContent.headline.end}
+            {currentPage.title ? (
+              <span className="text-white font-bold">{currentPage.title}</span>
+            ) : (
+              <>
+                {aboutContent.headline.lead}
+                <span className="text-white font-bold">{aboutContent.headline.emphasis}</span>
+                {aboutContent.headline.end}
+              </>
+            )}
           </h2>
 
           <div className="space-y-3.5 text-[17px] leading-[1.5] text-slate-200 font-sans">
