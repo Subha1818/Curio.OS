@@ -98,9 +98,12 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
       const primaryUrl = getAudioUrl(track.fileName);
       audio.src = primaryUrl;
-      audio.load();
       audio.volume = isMuted ? 0 : Math.max(0, Math.min(1, volume / 100));
       audio.muted = isMuted;
+
+      const isLocalhost =
+        typeof window !== 'undefined' &&
+        (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
       const playPromise = audio.play();
       if (playPromise !== undefined) {
@@ -109,17 +112,23 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             setIsPlaying(true);
           })
           .catch((err) => {
-            console.warn('Playback error with local path, attempting port 4000 fallback:', err);
-            audio.src = `http://localhost:4000/tracks/${track.fileName}`;
-            audio.load();
-            audio
-              .play()
-              .then(() => setIsPlaying(true))
-              .catch((e) => {
-                console.error('Final playback error:', e);
-                setIsPlaying(false);
-                showToast('Unable to play audio. Check file.');
-              });
+            if (err?.name === 'AbortError') return;
+            if (isLocalhost) {
+              console.warn('Playback error with local path, attempting port 4000 fallback:', err);
+              audio.src = `http://localhost:4000/tracks/${track.fileName}`;
+              audio
+                .play()
+                .then(() => setIsPlaying(true))
+                .catch((e) => {
+                  console.error('Final playback error:', e);
+                  setIsPlaying(false);
+                  showToast('Unable to play audio. Check file.');
+                });
+            } else {
+              console.error('Playback error:', err);
+              setIsPlaying(false);
+              showToast('Tap play again to start audio.');
+            }
           });
       }
     },
@@ -140,8 +149,11 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
       if (!audio.src || !audio.src.includes(currentTrack.fileName)) {
         audio.src = getAudioUrl(currentTrack.fileName);
-        audio.load();
       }
+
+      const isLocalhost =
+        typeof window !== 'undefined' &&
+        (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
       const playPromise = audio.play();
       if (playPromise !== undefined) {
@@ -151,17 +163,23 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             setIsMiniPlayerDismissed(false);
           })
           .catch((err) => {
-            console.warn('Primary playback error, trying port 4000:', err);
-            audio.src = `http://localhost:4000/tracks/${currentTrack.fileName}`;
-            audio.load();
-            audio
-              .play()
-              .then(() => setIsPlaying(true))
-              .catch((e) => {
-                console.error('Playback error:', e);
-                setIsPlaying(false);
-                showToast('Unable to stream track.');
-              });
+            if (err?.name === 'AbortError') return;
+            if (isLocalhost) {
+              console.warn('Primary playback error, trying port 4000:', err);
+              audio.src = `http://localhost:4000/tracks/${currentTrack.fileName}`;
+              audio
+                .play()
+                .then(() => setIsPlaying(true))
+                .catch((e) => {
+                  console.error('Playback error:', e);
+                  setIsPlaying(false);
+                  showToast('Unable to stream track.');
+                });
+            } else {
+              console.error('Playback error:', err);
+              setIsPlaying(false);
+              showToast('Unable to stream track.');
+            }
           });
       }
     }
@@ -265,10 +283,12 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         onEnded={nextTrack}
         onError={() => {
           const audio = audioRef.current;
-          if (audio && !audio.src.includes(':4000')) {
+          const isLocalhost =
+            typeof window !== 'undefined' &&
+            (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+          if (isLocalhost && audio && !audio.src.includes(':4000')) {
             console.warn('Audio local path failed, switching to backend :4000 fallback');
             audio.src = `http://localhost:4000/tracks/${currentTrack.fileName}`;
-            audio.load();
             if (isPlaying) {
               audio.play().catch(() => {});
             }

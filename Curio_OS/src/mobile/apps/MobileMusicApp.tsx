@@ -43,7 +43,11 @@ export const MobileMusicApp: React.FC = () => {
       <div className="w-full max-w-[260px] mx-auto aspect-square rounded-3xl bg-slate-900 border border-white/10 overflow-hidden shadow-2xl flex items-center justify-center relative">
         {currentTrack?.coverArt ? (
           <img
-            src={currentTrack.coverArt}
+            src={
+              currentTrack.coverArt.startsWith('/') || currentTrack.coverArt.startsWith('http')
+                ? currentTrack.coverArt
+                : `/tracks/${currentTrack.coverArt}`
+            }
             alt={currentTrack.title}
             className="w-full h-full object-cover"
           />
