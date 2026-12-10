@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { WindowManagerProvider } from './context/WindowManagerContext';
+import { WindowManagerProvider, useWindowManager } from './context/WindowManagerContext';
 import { useVoid } from './context/VoidContext';
 import { BootSequence, getTimeBasedGreeting } from './components/BootSequence';
 import { Desktop } from './components/Desktop';
@@ -8,6 +8,10 @@ import { StartMenu } from './components/StartMenu';
 import { NotificationCenter } from './components/NotificationCenter';
 import { NamePopup } from './components/NamePopup';
 import { NotificationManager } from './components/NotificationManager';
+import { AboutCard } from './components/AboutCard';
+import { AboutWidget } from './components/AboutWidget';
+import { GitHubWidget } from './components/GitHubWidget';
+import { hasSeenAbout, markAboutSeen } from './data/aboutContent';
 import type { WallpaperId, SystemNotification } from './types/os';
 import { DEFAULT_WALLPAPER_ID, getWallpaperConfig } from './data/wallpapers';
 import { useCursorStyle } from './utils/useCursorStyle';
@@ -18,6 +22,7 @@ import { getNickname, hasAskedName } from './utils/identity';
 function CurioShell() {
   useCursorStyle();
   const { isVoidAwoken } = useVoid();
+  const { openApp } = useWindowManager();
 
   const [hasBooted, setHasBooted] = useState<boolean>(() => {
     return sessionStorage.getItem('curio_boot_completed') === 'true';
@@ -58,8 +63,48 @@ function CurioShell() {
   const [showNamePopup, setShowNamePopup] = useState(false);
   const [namePopupResolved, setNamePopupResolved] = useState(false);
 
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
+  const [aboutResolved, setAboutResolved] = useState<boolean>(() => hasSeenAbout());
+
+  // Auto-show About ~600ms after boot on first visit (or every session if configured)
   useEffect(() => {
-    if (hasBooted && !namePopupResolved) {
+    if (!hasBooted) return;
+    if (hasSeenAbout()) {
+      setAboutResolved(true);
+      return;
+    }
+    const t = setTimeout(() => {
+      setIsAboutOpen(true);
+    }, 600);
+    return () => clearTimeout(t);
+  }, [hasBooted]);
+
+  // Listen for manual About icon clicks
+  useEffect(() => {
+    const handleOpenAbout = () => setIsAboutOpen(true);
+    window.addEventListener('curio:open-about', handleOpenAbout);
+    return () => window.removeEventListener('curio:open-about', handleOpenAbout);
+  }, []);
+
+  const handleCloseAbout = useCallback(() => {
+    markAboutSeen();
+    setIsAboutOpen(false);
+    setAboutResolved(true);
+  }, []);
+
+  const handleAboutSeeProjects = useCallback(() => {
+    markAboutSeen();
+    setIsAboutOpen(false);
+    setAboutResolved(true);
+    try {
+      sessionStorage.setItem('curio_files_target_folder', 'projects');
+    } catch { /* ignore */ }
+    openApp('files');
+    window.dispatchEvent(new CustomEvent('curio_files_navigate', { detail: 'projects' }));
+  }, [openApp]);
+
+  useEffect(() => {
+    if (hasBooted && aboutResolved && !namePopupResolved) {
       if (getNickname() || hasAskedName()) {
         setNamePopupResolved(true);
         return;
@@ -69,7 +114,7 @@ function CurioShell() {
       }, 2500);
       return () => clearTimeout(t);
     }
-  }, [hasBooted, namePopupResolved]);
+  }, [hasBooted, aboutResolved, namePopupResolved]);
 
   // ── Jitter effect state (triggered by VOID.EXE) ─────────────────────────
   const [isJittering, setIsJittering] = useState(false);
@@ -181,7 +226,7 @@ function CurioShell() {
 
   const hasUnread = notifications.some((n) => !n.read);
   const triggerSubbuDisappointedRef = useRef<(() => void) | null>(null);
-  const isLoginSequenceResolved = hasBooted;
+  const isLoginSequenceResolved = hasBooted && aboutResolved;
 
   const handleDesktopClick = () => {
     if (isStartOpen) setIsStartOpen(false);
@@ -291,6 +336,22 @@ function CurioShell() {
               }}
             />
           )}
+
+          {/* Desktop Right-Rail Widgets (GitHub + About notch below it, well below notifications, hidden <1000px) */}
+          <div
+            className="hidden min-[1000px]:flex flex-col gap-3.5 fixed right-6 z-[5] w-[332px]"
+            style={{ top: 'var(--curio-notif-reserved, 144px)' }}
+          >
+            <GitHubWidget size="large" weeksCount={20} />
+            <AboutWidget variant="desktop" onOpen={() => setIsAboutOpen(true)} />
+          </div>
+
+          {/* About Intro Card */}
+          <AboutCard
+            isOpen={isAboutOpen}
+            onClose={handleCloseAbout}
+            onSeeProjects={handleAboutSeeProjects}
+          />
 
           {/* VOID leak overlay — subtle red vignette when awoken */}
           {isVoidAwoken && (

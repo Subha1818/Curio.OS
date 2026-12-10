@@ -10,6 +10,7 @@ import path from 'path';
 import statsRoutes from './routes/stats';
 import secretRoutes from './routes/secret';
 import lettersRoutes from './routes/letters';
+import githubRoutes from './routes/github';
 
 const app = express();
 const PORT = parseInt(process.env.PORT || '4000', 10);
@@ -72,6 +73,7 @@ app.get('/health', (_req, res) => {
 app.use('/api/stats', statsRoutes);
 app.use('/api/secret', secretRoutes);
 app.use('/api/letters', lettersRoutes);
+app.use('/api/github', githubRoutes);
 
 // ── 404 Fallthrough ────────────────────────────────────
 app.use((_req, res) => {

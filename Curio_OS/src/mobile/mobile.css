@@ -108,6 +108,13 @@
   animation: mobileIconJitter 0.28s infinite ease-in-out;
 }
 
+/* Hide mobile GitHub widget on short viewports (<640px tall) so 8 apps + dock always fit without scrolling */
+@media (max-height: 639px) {
+  .mobile-shell .mobile-hide-short {
+    display: none !important;
+  }
+}
+
 /* Respect reduced motion and Settings animations toggle */
 @media (prefers-reduced-motion: reduce) {
   .mobile-shell *,

@@ -1,6 +1,8 @@
 import React from 'react';
 import { APP_REGISTRY, mobileLayout, type AppRegistryEntry } from '../../data/appRegistry';
 import { MobileIconTile } from './MobileIconTile';
+import { GitHubWidget } from '../../components/GitHubWidget';
+import { AboutWidget } from '../../components/AboutWidget';
 import { useLetterBoxActivity } from '../../utils/useLetterBoxActivity';
 import { useVoid } from '../../context/VoidContext';
 import { useMusic } from '../../context/MusicContext';
@@ -9,12 +11,14 @@ import { sound } from '../../utils/sound';
 
 interface MobileHomeScreenProps {
   onOpenApp: (entry: AppRegistryEntry) => void;
+  onOpenAbout: () => void;
   onOpenMusic: () => void;
   mochiSlot?: React.ReactNode;
 }
 
 export const MobileHomeScreen: React.FC<MobileHomeScreenProps> = ({
   onOpenApp,
+  onOpenAbout,
   onOpenMusic,
   mochiSlot,
 }) => {
@@ -22,20 +26,19 @@ export const MobileHomeScreen: React.FC<MobileHomeScreenProps> = ({
   const { isVoidAwoken } = useVoid();
   const { currentTrack, isPlaying } = useMusic();
 
-  const dockSet = new Set(mobileLayout.dock);
-
   const dockApps = mobileLayout.dock
     .map((id) => APP_REGISTRY.find((entry) => entry.id === id))
     .filter((entry): entry is AppRegistryEntry => Boolean(entry && !entry.mobileHidden));
 
-  const gridApps = APP_REGISTRY.filter(
-    (entry) => !entry.mobileHidden && !dockSet.has(entry.id)
-  );
+  const gridApps = mobileLayout.order
+    .map((id) => APP_REGISTRY.find((entry) => entry.id === id))
+    .filter((entry): entry is AppRegistryEntry => Boolean(entry && !entry.mobileHidden))
+    .slice(0, 8);
 
   return (
-    <div className="relative z-10 w-full h-[100dvh] flex flex-col justify-between mobile-pt-safe mobile-pb-safe">
-      {/* Top wordmark + optional VOID indicator */}
-      <div className="px-5 pt-4 pb-2 flex items-center justify-between gap-2 shrink-0">
+    <div className="relative z-10 w-full h-[100dvh] overflow-hidden flex flex-col justify-between mobile-pt-safe mobile-pb-safe">
+      {/* 1. Top wordmark + optional VOID indicator */}
+      <div className="px-5 pt-3.5 pb-2 flex items-center justify-between gap-2 shrink-0">
         <span className="font-pixel text-[11px] tracking-wider text-slate-300/65 drop-shadow">
           Curio.OS
         </span>
@@ -48,9 +51,24 @@ export const MobileHomeScreen: React.FC<MobileHomeScreenProps> = ({
         )}
       </div>
 
-      {/* 4-column App Grid */}
-      <main className="flex-1 overflow-y-auto mobile-scroll px-4 pt-4 pb-6">
-        <div className="grid grid-cols-4 gap-x-3 gap-y-6 justify-items-center max-w-md mx-auto">
+      {/* 2. Top Widgets Row: About notch (left) + GitHub widget (right, compact), hidden if height < 640px */}
+      <div className="px-4 pb-3 shrink-0 mobile-hide-short max-w-md mx-auto w-full flex items-stretch gap-2.5">
+        <AboutWidget
+          variant="mobile"
+          onOpen={onOpenAbout}
+          className="w-[118px] shrink-0"
+        />
+        <GitHubWidget
+          isMobile
+          size="compact"
+          weeksCount={11}
+          className="flex-1 min-w-0"
+        />
+      </div>
+
+      {/* 3. App Grid: 4 columns, exactly 8 apps = 2 full rows */}
+      <main className="px-4 pt-1 shrink-0">
+        <div className="grid grid-cols-4 gap-x-3 gap-y-5 justify-items-center max-w-md mx-auto">
           {gridApps.map((entry) => (
             <MobileIconTile
               key={entry.id}
@@ -63,12 +81,13 @@ export const MobileHomeScreen: React.FC<MobileHomeScreenProps> = ({
         </div>
       </main>
 
-      {/* Bottom area: Now Playing pill + Mochi + Glass Dock */}
+      {/* 4. Empty breathing space */}
+      <div className="flex-1 min-h-0" />
+
+      {/* 5. Bottom area: Mochi + Now Playing pill + Glass Dock */}
       <div className="shrink-0 px-3 pb-3 flex flex-col items-center gap-2">
-        {/* Mochi sits cleanly on top of the dock */}
         {mochiSlot && <div className="w-full flex justify-center pointer-events-auto">{mochiSlot}</div>}
 
-        {/* Now Playing pill when audio is active */}
         {isPlaying && currentTrack && (
           <button
             type="button"
@@ -92,7 +111,6 @@ export const MobileHomeScreen: React.FC<MobileHomeScreenProps> = ({
           </button>
         )}
 
-        {/* Pinned Glass Dock */}
         <nav
           aria-label="Dock"
           className="w-full max-w-md px-3 py-2.5 rounded-3xl bg-slate-900/65 backdrop-blur-xl border border-white/15 shadow-[0_12px_36px_rgba(2,6,23,0.75)]"

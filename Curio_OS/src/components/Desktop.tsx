@@ -264,6 +264,10 @@ export const Desktop: React.FC<DesktopProps> = ({
 
   // Handle launch of any desktop icon (app or folder shortcut)
   const handleLaunchItem = useCallback((item: DesktopItem) => {
+    if (item.id === 'about') {
+      window.dispatchEvent(new CustomEvent('curio:open-about'));
+      return;
+    }
     if (item.targetFolder) {
       openFileExplorer(item.targetFolder);
     } else if (item.appId) {

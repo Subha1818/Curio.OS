@@ -151,4 +151,13 @@ export const APP_REGISTRY: AppRegistryEntry[] = [
 
 export const mobileLayout = {
   dock: ['files', 'projects-shortcut', 'resume-shortcut', 'gmail'] as string[],
+  order: [
+    'socials',
+    'skills',
+    'terminal',
+    'letterbox',
+    'music',
+    'settings',
+    'void',
+  ] as string[],
 };

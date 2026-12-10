@@ -12,6 +12,8 @@ import { MobileAppHeader } from './components/MobileAppHeader';
 import { MobileMochi } from './components/MobileMochi';
 import { MobileNotificationBanner, type MobileBannerData } from './components/MobileNotificationBanner';
 import { MobileBoot } from './components/MobileBoot';
+import { MobileAboutSheet } from './components/MobileAboutSheet';
+import { hasSeenAbout, markAboutSeen } from '../data/aboutContent';
 import { MobileFilesApp } from './apps/MobileFilesApp';
 import { MobileConnectApp } from './apps/MobileConnectApp';
 import { MobileLetterBoxApp } from './apps/MobileLetterBoxApp';
@@ -61,6 +63,28 @@ export const MobileShell: React.FC = () => {
   const [dueBanners, setDueBanners] = useState<MobileBannerData[]>([]);
   const [shownBannerIds, setShownBannerIds] = useState<Set<string>>(() => new Set());
   const [activeBanner, setActiveBanner] = useState<MobileBannerData | null>(null);
+
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
+  const [aboutResolved, setAboutResolved] = useState<boolean>(() => hasSeenAbout());
+
+  // Auto-show About ~600ms after boot on first visit
+  useEffect(() => {
+    if (!hasBooted) return;
+    if (hasSeenAbout()) {
+      setAboutResolved(true);
+      return;
+    }
+    const t = window.setTimeout(() => {
+      setIsAboutOpen(true);
+    }, 600);
+    return () => clearTimeout(t);
+  }, [hasBooted]);
+
+  const handleCloseAbout = useCallback(() => {
+    markAboutSeen();
+    setIsAboutOpen(false);
+    setAboutResolved(true);
+  }, []);
 
   const [currentWallpaper, setCurrentWallpaper] = useState<WallpaperId>(() => {
     try {
@@ -117,6 +141,11 @@ export const MobileShell: React.FC = () => {
   // Open an app from Home Screen (or shortcut)
   const handleOpenApp = useCallback(
     (entry: AppRegistryEntry) => {
+      if (entry.id === 'about') {
+        setActiveBanner(null);
+        setIsAboutOpen(true);
+        return;
+      }
       if (entry.targetFolder) {
         pushRoute({
           appId: 'files',
@@ -164,9 +193,9 @@ export const MobileShell: React.FC = () => {
   const parentTitle =
     navStack.length > 1 ? navStack[navStack.length - 2].title : 'Home';
 
-  // Schedule the 2 session nudges (12s for Files, 40s for LetterBox)
+  // Schedule the 2 session nudges (12s for Files, 40s for LetterBox) — only AFTER About is resolved
   useEffect(() => {
-    if (!hasBooted) return;
+    if (!hasBooted || !aboutResolved) return;
     const t1 = window.setTimeout(() => {
       setDueBanners((prev) =>
         prev.some((b) => b.id === 'files-nudge')
@@ -187,7 +216,7 @@ export const MobileShell: React.FC = () => {
       clearTimeout(t1);
       clearTimeout(t2);
     };
-  }, [hasBooted]);
+  }, [hasBooted, aboutResolved]);
 
   // Show next eligible banner only while on Home screen; if returning from an app, wait ~3s
   useEffect(() => {
@@ -250,10 +279,27 @@ export const MobileShell: React.FC = () => {
           {!currentRoute && (
             <MobileHomeScreen
               onOpenApp={handleOpenApp}
+              onOpenAbout={() => {
+                setActiveBanner(null);
+                setIsAboutOpen(true);
+              }}
               onOpenMusic={() => pushRoute({ appId: 'music', title: 'Music' })}
               mochiSlot={<MobileMochi />}
             />
           )}
+
+          {/* Mobile 3-page About Onboarding Sheet */}
+          <MobileAboutSheet
+            isOpen={isAboutOpen}
+            wallpaperId={currentWallpaper}
+            onClose={handleCloseAbout}
+            onSeeProjects={() => {
+              markAboutSeen();
+              setIsAboutOpen(false);
+              setAboutResolved(true);
+              pushRoute({ appId: 'files', title: 'Projects', folderId: 'projects' });
+            }}
+          />
 
       {/* Full-screen Active App */}
       {currentRoute && (

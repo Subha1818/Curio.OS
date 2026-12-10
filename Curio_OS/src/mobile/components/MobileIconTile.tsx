@@ -14,6 +14,7 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { LetterBoxIcon } from '../../components/icons/LetterBoxIcon';
+import { AboutAvatar } from '../../components/AboutAvatar';
 import type { AppRegistryEntry } from '../../data/appRegistry';
 import { sound } from '../../utils/sound';
 
@@ -44,6 +45,8 @@ function renderMobileGlyph(iconName: string) {
     case 'Briefcase':
     case 'Resume':
       return <Briefcase className="w-7 h-7 text-rose-400" />;
+    case 'About':
+      return <AboutAvatar className="w-9 h-9 rounded-xl" initialsClassName="text-base" />;
     case 'Settings':
       return <Settings className="w-7 h-7 text-sky-400" />;
     case 'Skull':

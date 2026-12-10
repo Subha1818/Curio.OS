@@ -17,6 +17,7 @@ import {
   Briefcase,
 } from 'lucide-react';
 import { LetterBoxIcon } from './icons/LetterBoxIcon';
+import { AboutAvatar } from './AboutAvatar';
 import { sound } from '../utils/sound';
 import { useAnimationsEnabled } from '../utils/useAnimations';
 
@@ -134,6 +135,11 @@ const ICON_ACCENTS: Record<string, IconAccent> = {
     glow: 'rgba(129, 140, 248, 0.45)',
     hoverBorder: 'group-hover:border-indigo-400/60',
   },
+  About: {
+    color: '#f472b6',
+    glow: 'rgba(244, 114, 182, 0.5)',
+    hoverBorder: 'group-hover:border-pink-400/60',
+  },
 };
 
 export const DesktopIcon: React.FC<DesktopIconProps> = ({
@@ -226,6 +232,14 @@ export const DesktopIcon: React.FC<DesktopIconProps> = ({
       case 'Briefcase':
       case 'Resume':
         return <Briefcase className="w-8 h-8 text-rose-400 group-hover:scale-110 transition-transform" />;
+
+      case 'About':
+        return (
+          <AboutAvatar
+            className="w-8 h-8 rounded-lg group-hover:scale-110 transition-transform"
+            initialsClassName="text-sm"
+          />
+        );
 
       case 'Settings':
         return <Settings className="w-8 h-8 text-sky-400 group-hover:rotate-45 transition-transform" />;
